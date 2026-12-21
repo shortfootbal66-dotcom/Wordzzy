@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="uz"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ovoz testi</title>
+<style>body{font:18px system-ui,sans-serif;padding:20px;background:#111;color:#eee}button{font-size:22px;padding:16px 24px;margin:8px 0;border-radius:12px;border:0;background:#5b5bf0;color:#fff;width:100%}pre{white-space:pre-wrap;background:#222;padding:12px;border-radius:8px;font-size:14px}</style>
+</head><body>
+<h2>Ovoz testi</h2>
+<button id="b1">1. Ingliz tilida gapirish</button>
+<button id="b2">2. Ovoz ro'yxatini ko'rish</button>
+<button id="b3">3. Audio elementini sinash</button>
+<pre id="log">Tayyor. Tugmalardan birini bosing.</pre>
+<script>
+const log=document.getElementById('log');
+const p=m=>{log.textContent+='\n'+m};
+p('speechSynthesis: '+('speechSynthesis' in window));
+p('UA: '+navigator.userAgent.slice(0,120));
+function speak(t){
+  try{
+    if(!('speechSynthesis' in window)){p('TTS yo\'q');return}
+    speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(t);
+    u.lang='en-US';u.rate=0.9;
+    u.onstart=()=>p('onstart: gapirish boshlandi');
+    u.onend=()=>p('onend: tugadi');
+    u.onerror=e=>p('onerror: '+(e.error||e));
+    speechSynthesis.speak(u);
+    p('speak() chaqirildi');
+  }catch(e){p('xato: '+e)}
+}
+document.getElementById('b1').onclick=()=>speak('Hello, this is a test.');
+document.getElementById('b2').onclick=()=>{
+  const v=speechSynthesis.getVoices();
+  p('Ovozlar soni: '+v.length);
+  p(v.map(x=>x.lang+' - '+x.name).slice(0,20).join('\n')||'Ovoz yo\'q');
+};
+document.getElementById('b3').onclick=()=>{
+  const a=new Audio('https://www.w3schools.com/html/horse.mp3');
+  a.onplaying=()=>p('audio: ijro boshlandi');
+  a.onerror=()=>p('audio: xato');
+  a.play().then(()=>p('audio play() ok')).catch(e=>p('audio play xato: '+e));
+};
+</script></body></html>
