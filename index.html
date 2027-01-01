@@ -2906,7 +2906,7 @@ addEventListener("pointerdown",()=>{try{const s=window.speechSynthesis;if(s){s.g
         .then(function(r){ return r.json().then(function(j){ return {ok:r.ok,j:j}; }); })
         .then(function(x){
           if(x.ok){ ta.value=''; msg.textContent=''; load(); return; }
-          var m={slow:'Juda tez yubormang. 30 soniyadan keyin urinib ko‘ring.',banned:'Hisobingiz bloklangan.',bad_text:'Xabar 2 dan 1000 gacha belgi bo‘lsin.'};
+          var m={slow:'Juda tez yubormang. Bir necha soniyadan keyin yozing.',banned:'Hisobingiz bloklangan.',bad_text:'Xabar 2 dan 1000 gacha belgi bo‘lsin.'};
           msg.textContent=m[x.j&&x.j.error]||'Yuborilmadi. Keyinroq urinib ko‘ring.';
         })
         .catch(function(){ msg.textContent='Tarmoq xatosi. Keyinroq urinib ko‘ring.'; });
@@ -4263,8 +4263,8 @@ function menu(){
  <button class="mb" data-gr="1"><i>📚</i><span><b>Grammatika</b><small>A1–B1 darslari va Pro testlar</small></span></button>
  <button class="mb" data-s="id"><i>💬</i><span><b>Idiomalar va phrasal verb</b><small>Ro'yxat va test</small></span></button>
  <button class="mb" data-s="vd"><i>🎬</i><span><b>Video</b><small>Multfilm va qisqa videolar, daraja bo'yicha</small></span></button>
- <h3 class="mgh">Duel</h3>
- <button class="mb" data-sup="1"><i>💬</i><span><b>Yordam</b><small>Savol, taklif yoki muammo bo'lsa yozing</small></span></button><button class="mb" data-duel="1"><i>⚔️</i><span><b>Online duel</b><small>Online o'yinchi bilan 5 savollik jang</small></span></button>
+ <h3 class="mgh">Yordam</h3> <button class="mb" data-sup="1"><i>💬</i><span><b>Yordam</b><small>Savol, taklif yoki muammo bo'lsa yozing</small></span></button> <h3 class="mgh">Duel</h3>
+ <button class="mb" data-duel="1"><i>⚔️</i><span><b>Online duel</b><small>Online o'yinchi bilan 5 savollik jang</small></span></button>
  <h3 class="mgh">Jonli dars</h3>
  <button class="mb" data-live="1"><i>🎥</i><span><b>Jonli dars</b><small>Video dars: 2–10 kishi, ekran va chat</small></span></button>
  <button class="mb" data-invite="1"><i>👥</i><span><b>Do‘st taklif qilish</b><small>Havola orqali do‘st qo‘shing — sizga bonus Pro kun</small></span></button>
