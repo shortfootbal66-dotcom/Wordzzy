@@ -2855,6 +2855,18 @@ addEventListener("pointerdown",()=>{try{const s=window.speechSynthesis;if(s){s.g
     try{ var a=new Audio("data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA="); a.volume=0; var p=a.play(); if(p&&p.catch) p.catch(function(){}); }catch(e){}
   }
   ['pointerdown','touchend','click'].forEach(function(ev){ addEventListener(ev,unlock,{passive:true}); });
+  // Yordam: sozlash mumkin bo'lgan support akkaunti (window.WZ_SUPPORT = "username") yoki bot ko'rsatmasi
+  document.addEventListener('click',function(e){
+    var b=e.target.closest&&e.target.closest('[data-sup]'); if(!b) return;
+    var u=(window.WZ_SUPPORT||'').replace(/^@/,'');
+    if(u){ var url='https://t.me/'+u; try{ Telegram.WebApp.openTelegramLink(url) }catch(_){ window.open(url,'_blank') } return; }
+    var ov=document.createElement('div'); ov.id='supov';
+    ov.style.cssText='position:fixed;inset:0;z-index:99998;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:20px';
+    ov.innerHTML='<div style="background:#141a2e;color:#fff;border-radius:16px;padding:20px;max-width:340px;font:15px/1.5 system-ui,sans-serif"><b style="font-size:18px">💬 Yordam</b><p>Savol, taklif yoki muammo bo‘lsa, Wordzy botiga quyidagicha yozing:</p><p><b>/fikr</b> sizning xabaringiz</p><p style="opacity:.75">Xabaringiz adminga yetkaziladi.</p><button id="supok" style="width:100%;padding:12px;border:0;border-radius:12px;background:#2563eb;color:#fff;font-weight:600">Yopish</button></div>';
+    document.body.appendChild(ov);
+    document.getElementById('supok').onclick=function(){ ov.remove(); };
+    ov.onclick=function(e){ if(e.target===ov) ov.remove(); };
+  },true);
   // Ovoz tanlovi (sozlamalar): ayol yoki erkak, localStorage da saqlanadi
   document.addEventListener('change',function(e){ if(e.target&&e.target.id==='wvo'){ try{localStorage.setItem('wz_voice',e.target.value)}catch(_){} } });
 
@@ -4206,7 +4218,7 @@ function menu(){
  <button class="mb" data-s="id"><i>💬</i><span><b>Idiomalar va phrasal verb</b><small>Ro'yxat va test</small></span></button>
  <button class="mb" data-s="vd"><i>🎬</i><span><b>Video</b><small>Multfilm va qisqa videolar, daraja bo'yicha</small></span></button>
  <h3 class="mgh">Duel</h3>
- <button class="mb" data-duel="1"><i>⚔️</i><span><b>Online duel</b><small>Online o'yinchi bilan 5 savollik jang</small></span></button>
+ <button class="mb" data-sup="1"><i>💬</i><span><b>Yordam</b><small>Savol, taklif yoki muammo bo'lsa yozing</small></span></button><button class="mb" data-duel="1"><i>⚔️</i><span><b>Online duel</b><small>Online o'yinchi bilan 5 savollik jang</small></span></button>
  <h3 class="mgh">Jonli dars</h3>
  <button class="mb" data-live="1"><i>🎥</i><span><b>Jonli dars</b><small>Video dars: 2–10 kishi, ekran va chat</small></span></button>
  <button class="mb" data-invite="1"><i>👥</i><span><b>Do‘st taklif qilish</b><small>Havola orqali do‘st qo‘shing — sizga bonus Pro kun</small></span></button>
