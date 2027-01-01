@@ -2858,30 +2858,61 @@ addEventListener("pointerdown",()=>{try{const s=window.speechSynthesis;if(s){s.g
   // Yordam: sozlash mumkin bo'lgan support akkaunti (window.WZ_SUPPORT = "username") yoki bot ko'rsatmasi
   document.addEventListener('click',function(e){
     var b=e.target.closest&&e.target.closest('[data-sup]'); if(!b) return;
+    openSupport();
+  },true);
+  function openSupport(){
+    var old=document.getElementById('supov'); if(old) old.remove();
+    var initData=(window.Telegram&&Telegram.WebApp&&Telegram.WebApp.initData)||'';
     var ov=document.createElement('div'); ov.id='supov';
-    ov.style.cssText='position:fixed;inset:0;z-index:99998;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:20px';
-    ov.innerHTML='<div style="background:#141a2e;color:#fff;border-radius:16px;padding:20px;width:100%;max-width:360px;font:15px/1.5 system-ui,sans-serif"><b style="font-size:18px">💬 Yordam</b><p style="margin:8px 0">Savolingiz yoki muammoingizni shu yerga yozing. Xabar adminga yetadi.</p><textarea id="supt" maxlength="1000" rows="5" placeholder="Xabaringizni yozing..." style="width:100%;box-sizing:border-box;border-radius:12px;border:1px solid #334;background:#0b0f19;color:#fff;padding:10px;font:inherit"></textarea><p id="supm" style="min-height:20px;margin:8px 0;opacity:.85"></p><button id="supsend" style="width:100%;padding:12px;border:0;border-radius:12px;background:#2563eb;color:#fff;font-weight:600">Yuborish</button><button id="supx" style="width:100%;margin-top:8px;padding:10px;border:0;border-radius:12px;background:#334155;color:#fff">Yopish</button></div>';
+    ov.style.cssText='position:fixed;inset:0;z-index:99998;background:#0b0f19;display:flex;flex-direction:column;color:#fff;font:15px/1.45 system-ui,sans-serif';
+    ov.innerHTML='<div style="display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1px solid #1e2640"><b style="font-size:17px">💬 Yordam</b><button id="supx" style="border:0;background:#1e2640;color:#fff;border-radius:10px;padding:8px 12px">Yopish</button></div><div id="supl" style="flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:10px"></div><div id="supm" style="font-size:12px;opacity:.75;padding:0 14px 4px;min-height:16px"></div><div style="padding:10px;border-top:1px solid #1e2640;display:flex;gap:8px"><textarea id="supt" rows="2" maxlength="1000" placeholder="Xabar yozing..." style="flex:1;border-radius:12px;border:1px solid #334;background:#141a2e;color:#fff;padding:10px;font:inherit;resize:none"></textarea><button id="supsend" style="border:0;border-radius:12px;background:#2563eb;color:#fff;padding:0 16px;font-weight:600">Yuborish</button></div>';
     document.body.appendChild(ov);
-    var ta=document.getElementById('supt'), msg=document.getElementById('supm');
-    ta.focus();
-    document.getElementById('supx').onclick=function(){ ov.remove(); };
-    ov.onclick=function(e2){ if(e2.target===ov) ov.remove(); };
-    document.getElementById('supsend').onclick=function(){
+    var list=ov.querySelector('#supl'), msg=ov.querySelector('#supm'), ta=ov.querySelector('#supt');
+    var timer=null, first=true, lastKey='';
+    function bubble(it){
+      var me=it.from==='user';
+      var w=document.createElement('div'); w.style.cssText='display:flex;flex-direction:column;align-items:'+(me?'flex-end':'flex-start');
+      var d=document.createElement('div');
+      d.style.cssText='max-width:82%;padding:9px 12px;border-radius:14px;white-space:pre-wrap;word-break:break-word;background:'+(me?'#2563eb':'#1e2640');
+      d.textContent=(me?'':'Admin: ')+it.text;
+      var t=document.createElement('div'); t.style.cssText='font-size:11px;opacity:.6;margin-top:3px';
+      t.textContent=new Date(it.t*1000).toLocaleString('uz-UZ',{timeZone:'Asia/Tashkent',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+      w.appendChild(d); w.appendChild(t); return w;
+    }
+    function render(items){
+      var key=JSON.stringify(items); if(key===lastKey) return; lastKey=key;
+      var atBottom=list.scrollHeight-list.scrollTop-list.clientHeight<80;
+      list.innerHTML='';
+      if(!items.length){ var e=document.createElement('div'); e.style.cssText='opacity:.7;text-align:center;margin:30px 10px'; e.textContent='Hali xabar yo‘q. Savolingizni yozing, admin javob beradi.'; list.appendChild(e); }
+      items.forEach(function(it){ list.appendChild(bubble(it)); });
+      if(first||atBottom) list.scrollTop=list.scrollHeight;
+      first=false;
+    }
+    function load(){
+      if(!initData||!window.WZ_API){ msg.textContent='Bu faqat Telegram ichida ishlaydi.'; return; }
+      fetch(window.WZ_API+'/api/support/history',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({initData:initData})})
+        .then(function(r){ return r.ok?r.json():Promise.reject(r.status); })
+        .then(function(j){ render(j.items||[]); if(msg.dataset.err){ msg.textContent=''; msg.dataset.err=''; } })
+        .catch(function(){ msg.dataset.err='1'; msg.textContent='Xabarlarni yuklab bo‘lmadi.'; });
+    }
+    function close(){ clearInterval(timer); ov.remove(); }
+    ov.querySelector('#supx').onclick=close;
+    ov.querySelector('#supsend').onclick=function(){
       var text=ta.value.trim();
-      var initData=(window.Telegram&&Telegram.WebApp&&Telegram.WebApp.initData)||'';
-      if(text.length<2){ msg.textContent='Iltimos, xabarni yozing.'; return; }
+      if(text.length<2){ msg.textContent='Kamida 2 ta belgi yozing.'; return; }
       if(!initData||!window.WZ_API){ msg.textContent='Bu faqat Telegram ichida ishlaydi.'; return; }
       msg.textContent='Yuborilmoqda...';
       fetch(window.WZ_API+'/api/support',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({initData:initData,text:text})})
         .then(function(r){ return r.json().then(function(j){ return {ok:r.ok,j:j}; }); })
         .then(function(x){
-          if(x.ok){ ov.querySelector('div').innerHTML='<b style="font-size:18px">✅ Yuborildi</b><p style="margin:10px 0">Xabaringiz adminga yetkazildi. Javob shu bot orqali keladi.</p><button id="supx2" style="width:100%;padding:12px;border:0;border-radius:12px;background:#2563eb;color:#fff;font-weight:600">Yopish</button>'; document.getElementById('supx2').onclick=function(){ ov.remove(); }; return; }
+          if(x.ok){ ta.value=''; msg.textContent=''; load(); return; }
           var m={slow:'Juda tez yubormang. 30 soniyadan keyin urinib ko‘ring.',banned:'Hisobingiz bloklangan.',bad_text:'Xabar 2 dan 1000 gacha belgi bo‘lsin.'};
           msg.textContent=m[x.j&&x.j.error]||'Yuborilmadi. Keyinroq urinib ko‘ring.';
         })
         .catch(function(){ msg.textContent='Tarmoq xatosi. Keyinroq urinib ko‘ring.'; });
     };
-  },true);
+    load(); timer=setInterval(load,8000);
+  }
   // Ovoz tanlovi (sozlamalar): ayol yoki erkak, localStorage da saqlanadi
   document.addEventListener('change',function(e){ if(e.target&&e.target.id==='wvo'){ try{localStorage.setItem('wz_voice',e.target.value)}catch(_){} } });
 
