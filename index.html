@@ -2858,14 +2858,29 @@ addEventListener("pointerdown",()=>{try{const s=window.speechSynthesis;if(s){s.g
   // Yordam: sozlash mumkin bo'lgan support akkaunti (window.WZ_SUPPORT = "username") yoki bot ko'rsatmasi
   document.addEventListener('click',function(e){
     var b=e.target.closest&&e.target.closest('[data-sup]'); if(!b) return;
-    var u=(window.WZ_SUPPORT||'').replace(/^@/,'');
-    if(u){ var url='https://t.me/'+u; try{ Telegram.WebApp.openTelegramLink(url) }catch(_){ window.open(url,'_blank') } return; }
     var ov=document.createElement('div'); ov.id='supov';
     ov.style.cssText='position:fixed;inset:0;z-index:99998;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:20px';
-    ov.innerHTML='<div style="background:#141a2e;color:#fff;border-radius:16px;padding:20px;max-width:340px;font:15px/1.5 system-ui,sans-serif"><b style="font-size:18px">💬 Yordam</b><p>Savol, taklif yoki muammo bo‘lsa, Wordzy botiga quyidagicha yozing:</p><p><b>/fikr</b> sizning xabaringiz</p><p style="opacity:.75">Xabaringiz adminga yetkaziladi.</p><button id="supok" style="width:100%;padding:12px;border:0;border-radius:12px;background:#2563eb;color:#fff;font-weight:600">Yopish</button></div>';
+    ov.innerHTML='<div style="background:#141a2e;color:#fff;border-radius:16px;padding:20px;width:100%;max-width:360px;font:15px/1.5 system-ui,sans-serif"><b style="font-size:18px">💬 Yordam</b><p style="margin:8px 0">Savolingiz yoki muammoingizni shu yerga yozing. Xabar adminga yetadi.</p><textarea id="supt" maxlength="1000" rows="5" placeholder="Xabaringizni yozing..." style="width:100%;box-sizing:border-box;border-radius:12px;border:1px solid #334;background:#0b0f19;color:#fff;padding:10px;font:inherit"></textarea><p id="supm" style="min-height:20px;margin:8px 0;opacity:.85"></p><button id="supsend" style="width:100%;padding:12px;border:0;border-radius:12px;background:#2563eb;color:#fff;font-weight:600">Yuborish</button><button id="supx" style="width:100%;margin-top:8px;padding:10px;border:0;border-radius:12px;background:#334155;color:#fff">Yopish</button></div>';
     document.body.appendChild(ov);
-    document.getElementById('supok').onclick=function(){ ov.remove(); };
-    ov.onclick=function(e){ if(e.target===ov) ov.remove(); };
+    var ta=document.getElementById('supt'), msg=document.getElementById('supm');
+    ta.focus();
+    document.getElementById('supx').onclick=function(){ ov.remove(); };
+    ov.onclick=function(e2){ if(e2.target===ov) ov.remove(); };
+    document.getElementById('supsend').onclick=function(){
+      var text=ta.value.trim();
+      var initData=(window.Telegram&&Telegram.WebApp&&Telegram.WebApp.initData)||'';
+      if(text.length<2){ msg.textContent='Iltimos, xabarni yozing.'; return; }
+      if(!initData||!window.WZ_API){ msg.textContent='Bu faqat Telegram ichida ishlaydi.'; return; }
+      msg.textContent='Yuborilmoqda...';
+      fetch(window.WZ_API+'/api/support',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({initData:initData,text:text})})
+        .then(function(r){ return r.json().then(function(j){ return {ok:r.ok,j:j}; }); })
+        .then(function(x){
+          if(x.ok){ ov.querySelector('div').innerHTML='<b style="font-size:18px">✅ Yuborildi</b><p style="margin:10px 0">Xabaringiz adminga yetkazildi. Javob shu bot orqali keladi.</p><button id="supx2" style="width:100%;padding:12px;border:0;border-radius:12px;background:#2563eb;color:#fff;font-weight:600">Yopish</button>'; document.getElementById('supx2').onclick=function(){ ov.remove(); }; return; }
+          var m={slow:'Juda tez yubormang. 30 soniyadan keyin urinib ko‘ring.',banned:'Hisobingiz bloklangan.',bad_text:'Xabar 2 dan 1000 gacha belgi bo‘lsin.'};
+          msg.textContent=m[x.j&&x.j.error]||'Yuborilmadi. Keyinroq urinib ko‘ring.';
+        })
+        .catch(function(){ msg.textContent='Tarmoq xatosi. Keyinroq urinib ko‘ring.'; });
+    };
   },true);
   // Ovoz tanlovi (sozlamalar): ayol yoki erkak, localStorage da saqlanadi
   document.addEventListener('change',function(e){ if(e.target&&e.target.id==='wvo'){ try{localStorage.setItem('wz_voice',e.target.value)}catch(_){} } });
